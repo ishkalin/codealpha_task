@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rangreza - Music Player</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='0' y='14'%3E🔥%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <!-- Splash Screen (3 seconds) -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo"><img src="pictures/logo.png" alt="Rangreza logo" class="splash-logo-img"></div>
+            <div class="splash-text">Rangreza</div>
+            <div class="splash-tagline">Your Music, Your Vibe</div>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo" onclick="navigateTo('home')">
+                <img src="pictures/logo.png" alt="Rangreza" class="site-logo">
+            </div>
+
+            <nav>
+                <div class="nav-item active" data-page="home" onclick="navigateTo('home')">
+                    <span>🏠</span>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item" data-page="favorites" onclick="navigateTo('favorites')">
+                    <span>❤️</span>
+                    <span>Favorites</span>
+                </div>
+                <div class="nav-item" data-page="wishlist" onclick="navigateTo('wishlist')">
+                    <span>⭐</span>
+                    <span>Wishlist</span>
+                </div>
+                <div class="nav-item" data-page="history" onclick="navigateTo('history')">
+                    <span>🕐</span>
+                    <span>History</span>
+                </div>
+                <div class="nav-item" data-page="artists" onclick="navigateTo('artists')">
+                    <span>👤</span>
+                    <span>Artists</span>
+                </div>
+                <div class="nav-item" data-page="profile" onclick="navigateTo('profile')">
+                    <span>⚙️</span>
+                    <span>Profile</span>
+                </div>
+            </nav>
+
+            <div class="logout" onclick="handleLogout()">
+                <span>🚪</span>
+                <span>Exit</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Home Page -->
+            <div class="page active" id="homePage">
+                <header class="header">
+                    <div class="search-bar">
+                        <input type="text" placeholder="What do you want to listen to?" readonly onclick="openBrowsePage()">
+                        <span class="search-icon">🔍</span>
+                    </div>
+
+                    <div class="user-section">
+                        <div class="icon-btn" onclick="navigateTo('favorites')">
+                            <span>❤️</span>
+                            <span class="badge" id="favCount">0</span>
+                        </div>
+                        <div class="icon-btn" onclick="navigateTo('wishlist')">
+                            <span>⭐</span>
+                            <span class="badge" id="wishCount">0</span>
+                        </div>
+                        <div class="user-avatar" onclick="navigateTo('profile')"></div>
+                    </div>
+                </header>
+
+                <!-- Made for You Section -->
+                <section class="section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="section-title" style="margin-bottom: 0;">Made for You</h2>
+                        <span class="view-all" onclick="openPlaylistModalFullscreen('Made for You')">View All</span>
+                    </div>
+                    <div class="playlist-grid" id="madeForYouGrid"></div>
+                </section>
+
+                <!-- Back to 90's Section -->
+                <section class="section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="section-title" style="margin-bottom: 0;">Back to 90's 📼</h2>
+                        <span class="view-all" onclick="openPlaylistModalFullscreen('Back to 90s')">View All</span>
+                    </div>
+                    <div class="playlist-grid" id="backTo90sGrid"></div>
+                </section>
+
+                <!-- Haryana Mood Section -->
+                <section class="section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="section-title" style="margin-bottom: 0;">Haryana Mood 🔥</h2>
+                        <span class="view-all" onclick="openPlaylistModalFullscreen('Haryana Mood')">View All</span>
+                    </div>
+                    <div class="playlist-grid" id="haryanaMoodGrid"></div>
+                </section>
+
+                <!-- Mood & Genres Section -->
+                <section class="section">
+                    <h2 class="section-title">Mood & Genres</h2>
+                    <div class="mood-genres-grid" id="moodGenresGrid"></div>
+                </section>
+
+                <!-- Top Artists Section -->
+                <section class="section">
+                    <h2 class="section-title">Top Artists</h2>
+                    <div class="top-artists-grid" id="topArtistsGrid"></div>
+                </section>
+
+                <!-- All Songs Section -->
+                <section class="section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 class="section-title" style="margin-bottom: 0;">All Songs</h2>
+                        <span class="view-all" onclick="viewAllSongs()">View All</span>
+                    </div>
+                    <div class="songs-grid" id="songsGrid"></div>
+                </section>
+            </div>
+
+            <!-- Favorites Page -->
+            <div class="page" id="favoritesPage">
+                <header class="header">
+                    <h2 class="section-title">My Favorites ❤️</h2>
+                </header>
+                <section class="section">
+                    <div class="songs-grid" id="favoritesGrid"></div>
+                </section>
+            </div>
+
+            <!-- Wishlist Page -->
+            <div class="page" id="wishlistPage">
+                <header class="header">
+                    <h2 class="section-title">My Wishlist ⭐</h2>
+                </header>
+                <section class="section">
+                    <div class="songs-grid" id="wishlistGrid"></div>
+                </section>
+            </div>
+
+            <!-- History Page -->
+            <div class="page" id="historyPage">
+                <header class="header">
+                    <h2 class="section-title">Recently Played 🕐</h2>
+                </header>
+                <section class="section">
+                    <div class="songs-grid" id="historyGrid"></div>
+                </section>
+            </div>
+
+            <!-- Artists Page -->
+            <div class="page" id="artistsPage">
+                <header class="header">
+                    <h2 class="section-title">All Artists</h2>
+                </header>
+                <section class="section">
+                    <div class="artist-grid" id="artistGrid"></div>
+                </section>
+            </div>
+
+            <!-- Profile Page -->
+            <div class="page" id="profilePage">
+                <header class="header">
+                    <h2 class="section-title">Profile Settings</h2>
+                </header>
+                
+                <section class="section">
+                    <!-- Profile Header -->
+                    <div class="profile-header-card">
+                        <div class="profile-cover"></div>
+                        <div class="profile-main">
+                            <div class="profile-avatar-large" id="profileAvatarLarge">
+                                <span class="avatar-text">NG</span>
+                            </div>
+                            <div class="profile-details">
+                                <h1 class="profile-name" id="profileName">Nilakshi Gupta</h1>
+                                <p class="profile-email" id="profileEmail">pg741154@gmail.com</p>
+                                <div class="profile-badge">
+                                    <span>⭐</span>
+                                    <span>Premium Member</span>
+                                </div>
+                            </div>
+                            <button class="profile-edit-btn" onclick="editProfile()">✏️ Edit Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="profile-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🎵</div>
+                            <div class="stat-value" id="statSongsPlayed">0</div>
+                            <div class="stat-label">Songs Played</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">❤️</div>
+                            <div class="stat-value" id="statFavorites">0</div>
+                            <div class="stat-label">Favorites</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-value" id="statWishlist">0</div>
+                            <div class="stat-label">Wishlist</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🕐</div>
+                            <div class="stat-value" id="statHistory">0</div>
+                            <div class="stat-label">History</div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Sections -->
+                    <div class="profile-settings">
+                        <!-- Account Settings -->
+                        <div class="settings-card">
+                            <h3 class="settings-title">
+                                <span>👤</span>
+                                <span>Account Settings</span>
+                            </h3>
+                            <div class="settings-list">
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Full Name</div>
+                                        <div class="settings-value">Nilakshi Gupta</div>
+                                    </div>
+                                    <button class="settings-btn" onclick="changeName()">Change</button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Email Address</div>
+                                        <div class="settings-value">pg741154@gmail.com</div>
+                                    </div>
+                                    <button class="settings-btn" onclick="changeEmail()">Change</button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Password</div>
+                                        <div class="settings-value">••••••••</div>
+                                    </div>
+                                    <button class="settings-btn" onclick="changePassword()">Update</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Playback Settings -->
+                        <div class="settings-card">
+                            <h3 class="settings-title">
+                                <span>🎵</span>
+                                <span>Playback Settings</span>
+                            </h3>
+                            <div class="settings-list">
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Autoplay</div>
+                                        <div class="settings-desc">Continue playing similar songs</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">High Quality Audio</div>
+                                        <div class="settings-desc">320kbps streaming</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Crossfade</div>
+                                        <div class="settings-desc">Smooth transitions</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Settings -->
+                        <div class="settings-card">
+                            <h3 class="settings-title">
+                                <span>🔒</span>
+                                <span>Privacy & Notifications</span>
+                            </h3>
+                            <div class="settings-list">
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Push Notifications</div>
+                                        <div class="settings-desc">New releases & updates</div>
+                                    </div>
+                                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Show Listening Activity</div>
+                                        <div class="settings-desc">Let others see what you play</div>
+                                    </div>
+                                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="settings-card danger">
+                            <h3 class="settings-title">
+                                <span>⚠️</span>
+                                <span>Danger Zone</span>
+                            </h3>
+                            <div class="settings-list">
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Clear All History</div>
+                                        <div class="settings-desc">Remove all listening history</div>
+                                    </div>
+                                    <button class="settings-btn danger" onclick="clearAllHistory()">Clear</button>
+                                </div>
+                                <div class="settings-item">
+                                    <div class="settings-info">
+                                        <div class="settings-label">Reset All Settings</div>
+                                        <div class="settings-desc">Restore default settings</div>
+                                    </div>
+                                    <button class="settings-btn danger" onclick="resetSettings()">Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Player Bar -->
+    <div class="player-bar" id="playerBar">
+        <div class="now-playing">
+            <div class="now-playing-cover" id="playerCover"></div>
+            <div class="now-playing-info">
+                <div class="now-playing-title" id="playerTitle">Song Title</div>
+                <div class="now-playing-artist" id="playerArtist">Artist Name</div>
+            </div>
+        </div>
+
+        <div class="player-controls">
+            <div class="control-buttons">
+                <div class="control-btn" onclick="prevSong()">⏮</div>
+                <div class="control-btn play" id="playBtn" onclick="togglePlay()">▶</div>
+                <div class="control-btn" onclick="nextSong()">⏭</div>
+            </div>
+            <div class="progress-section">
+                <span class="time" id="currentTime">0:00</span>
+                <div class="progress-track" onclick="seekProgress(event)">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span class="time" id="totalTime">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-actions">
+            <div class="action-btn" id="likeBtn" onclick="toggleLike()">❤️</div>
+            <div class="action-btn" id="shuffleBtn" onclick="toggleShuffle()">🔀</div>
+            <div class="action-btn" id="repeatBtn" onclick="toggleRepeat()">🔁</div>
+            <div class="volume-control">
+                <div class="action-btn" onclick="toggleMute()">🔊</div>
+                <div class="volume-slider" onclick="changeVolume(event)">
+                    <div class="volume-fill" id="volumeFill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Playlist Modal (Full Screen) -->
+    <div class="playlist-modal-fullscreen" id="playlistModalFullscreen">
+        <div class="modal-fullscreen-header">
+            <button class="modal-back-btn" onclick="closePlaylistModalFullscreen()">←</button>
+            <div class="modal-header-info">
+                <img id="modalPlaylistImageFull" class="modal-playlist-img-large" src="" alt="">
+                <div>
+                    <h2 id="modalPlaylistTitleFull" class="modal-playlist-title-large"></h2>
+                    <p id="modalPlaylistDescFull" class="modal-playlist-desc-large"></p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-songs-list-fullscreen" id="modalSongsListFull"></div>
+    </div>
+
+    <!-- Search Browse Modal (Full Screen) -->
+    <div class="search-browse-modal-fullscreen" id="searchBrowseModalFullscreen">
+        <div class="browse-fullscreen-header">
+            <button class="browse-back-btn" onclick="closeSearchBrowse()">←</button>
+            <div class="search-bar-browse">
+                <input type="text" id="searchInput" placeholder="What do you want to listen to?" oninput="handleSearch(this.value)">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+        
+        <!-- Search Results Section -->
+        <div class="search-results-section" id="searchResultsSection" style="display: none;">
+            <div class="section" style="padding: 32px;">
+                <h2 class="section-title">Search Results</h2>
+                <div class="songs-grid" id="searchResultsGrid"></div>
+            </div>
+        </div>
+        
+        <!-- Browse Categories Section -->
+        <div class="browse-content-fullscreen" id="browseCategoriesSection">
+            <h2 style="padding: 0 32px 20px 32px; font-size: 24px; color: #fff;">Browse all</h2>
+            <div class="browse-categories-fullscreen">
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #D4AF37, #FFD700);" onclick="navigateTo('home'); closeSearchBrowse();">
+                    <span class="cat-icon">🎵</span>
+                    <span class="cat-text">2025 in Music</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #9370DB, #BA55D3);" onclick="navigateTo('home'); closeSearchBrowse();">
+                    <span class="cat-icon">🎵</span>
+                    <span class="cat-text">Made For You</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #FF6B6B, #FF8E53);" onclick="navigateTo('home'); closeSearchBrowse();">
+                    <span class="cat-icon">📼</span>
+                    <span class="cat-text">Back to 90's</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #A8E063, #56AB2F);" onclick="filterByMoodGenre('romantic'); closeSearchBrowse();">
+                    <span class="cat-icon">💕</span>
+                    <span class="cat-text">Romantic</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #FFD93D, #FFA621);" onclick="filterByMoodGenre('sad'); closeSearchBrowse();">
+                    <span class="cat-icon">😢</span>
+                    <span class="cat-text">Sad Songs</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #FD79A8, #E84393);" onclick="filterByMoodGenre('punjabi'); closeSearchBrowse();">
+                    <span class="cat-icon">🎵</span>
+                    <span class="cat-text">Punjabi</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #FF1493, #C71585);" onclick="filterByMoodGenre('hindi'); closeSearchBrowse();">
+                    <span class="cat-icon">🎶</span>
+                    <span class="cat-text">Hindi</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE);" onclick="filterByMoodGenre('party'); closeSearchBrowse();">
+                    <span class="cat-icon">🎉</span>
+                    <span class="cat-text">Party</span>
+                </div>
+                <div class="browse-cat-card-full" style="background: linear-gradient(135deg, #E17055, #D63031);" onclick="navigateTo('artists'); closeSearchBrowse();">
+                    <span class="cat-icon">👤</span>
+                    <span class="cat-text">All Artists</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="audioPlayer"></audio>
+
+    <!-- JavaScript File -->
+    <script src="script.js"></script>
+</body>
+</html>
